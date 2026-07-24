@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Math Quiz Champions</title>
+<style>
+  :root{
+    --bg1:#1e1b4b;
+    --bg2:#4c1d95;
+    --accent:#fbbf24;
+    --accent2:#34d399;
+    --danger:#f87171;
+    --card:#ffffff;
+    --text-dark:#1f2937;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background:radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1) 70%);
+    color:#fff;
+    overflow-x:hidden;
+  }
+  #app{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .screen{
+    width:100%;
+    max-width:480px;
+    animation:fadeIn .35s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  .logo{
+    text-align:center;
+    font-size:2.1rem;
+    font-weight:800;
+    margin-bottom:6px;
+    letter-spacing:.5px;
+  }
+  .logo span{color:var(--accent);}
+  .tagline{
+    text-align:center;
+    opacity:.8;
+    margin-bottom:28px;
+    font-size:.95rem;
+  }
+
+  .card{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;
+    padding:26px;
+    backdrop-filter:blur(6px);
+    box-shadow:var(--shadow);
+  }
+
+  .btn{
+    display:block;
+    width:100%;
+    padding:16px;
+    margin:10px 0;
+    border:none;
+    border-radius:14px;
+    font-size:1.05rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f2937;}
+  .btn-secondary{background:linear-gradient(135deg,#818cf8,#6366f1);color:#fff;}
+  .btn-outline{background:transparent;border:2px solid rgba(255,255,255,.4);color:#fff;}
+  .btn-danger{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  h2{margin-top:0;text-align:center;}
+  h3{margin:18px 0 8px;text-align:center;font-size:1rem;opacity:.85;}
+
+  .topic-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:16px 0 10px;
+  }
+  .topic-chip{
+    background:rgba(255,255,255,.1);
+    border:2px solid rgba(255,255,255,.15);
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+    font-size:.82rem;
+    cursor:pointer;
+    user-select:none;
+  }
+  .topic-chip.active{
+    border-color:var(--accent2);
+    background:rgba(52,211,153,.25);
+  }
+
+  .diff-row{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+    margin:8px 0 20px;
+  }
+  .diff-chip{
+    background:rgba(255,255,255,.1);
+    border:2px solid rgba(255,255,255,.15);
+    border-radius:12px;
+    padding:12px 6px;
+    text-align:center;
+    font-size:.9rem;
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+  }
+  .diff-chip.low.active{border-color:var(--accent2);background:rgba(52,211,153,.3);}
+  .diff-chip.medium.active{border-color:var(--accent);background:rgba(251,191,36,.3);}
+  .diff-chip.high.active{border-color:var(--danger);background:rgba(248,113,113,.3);}
+
+  .player-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+    align-items:center;
+  }
+  .player-row input{
+    flex:1;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    font-size:1rem;
+  }
+  .player-count-controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    margin:14px 0 20px;
+  }
+  .count-btn{
+    width:42px;height:42px;border-radius:50%;
+    border:none;font-size:1.3rem;font-weight:700;
+    background:var(--accent);color:#1f2937;cursor:pointer;
+  }
+  .count-display{font-size:1.4rem;font-weight:800;min-width:30px;text-align:center;}
+
+  /* Game screen */
+  .hud{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    font-size:.9rem;
+    opacity:.9;
+  }
+  .turn-banner{
+    text-align:center;
+    background:linear-gradient(135deg,#34d399,#059669);
+    padding:14px;
+    border-radius:14px;
+    font-weight:800;
+    font-size:1.15rem;
+    margin-bottom:16px;
+  }
+  .turn-banner small{
+    display:block;
+    font-weight:600;
+    font-size:.78rem;
+    opacity:.9;
+    margin-top:4px;
+  }
+  .timer-wrap{
+    height:10px;
+    background:rgba(255,255,255,.15);
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .timer-bar{
+    height:100%;
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    width:100%;
+    transition:width 1s linear;
+  }
+  .timer-bar.warn{background:linear-gradient(90deg,#f87171,#ef4444);}
+
+  .question-box{
+    background:var(--card);
+    color:var(--text-dark);
+    border-radius:16px;
+    padding:24px 20px;
+    text-align:center;
+    font-size:1.25rem;
+    font-weight:700;
+    margin-bottom:20px;
+    min-height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .option{
+    background:rgba(255,255,255,.12);
+    border:2px solid rgba(255,255,255,.2);
+    border-radius:14px;
+    padding:16px 8px;
+    font-size:1.05rem;
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+  }
+  .option:active{transform:scale(.96);}
+  .option.correct{background:rgba(52,211,153,.5);border-color:var(--accent2);}
+  .option.wrong{background:rgba(248,113,113,.5);border-color:var(--danger);}
+  .option.disabled{pointer-events:none;opacity:.7;}
+
+  .pass-screen{text-align:center;}
+  .pass-screen .avatar{
+    font-size:4rem;
+    margin:20px 0;
+  }
+
+  .scoreboard{
+    margin:16px 0;
+  }
+  .score-line{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 14px;
+    background:rgba(255,255,255,.08);
+    border-radius:10px;
+    margin-bottom:8px;
+  }
+  .score-line.winner{
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#1f2937;
+    font-weight:800;
+  }
+
+  .choc-wrap{
+    text-align:center;
+    margin:10px 0 20px;
+  }
+  .choc{
+    font-size:5rem;
+    animation:bounce 1s ease infinite;
+    display:inline-block;
+  }
+  @keyframes bounce{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-16px) rotate(8deg);}
+  }
+  .confetti{
+    position:fixed;
+    top:-20px;
+    font-size:1.4rem;
+    animation:fall linear forwards;
+    pointer-events:none;
+  }
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(360deg);opacity:.2;}
+  }
+
+  .small-link{
+    text-align:center;
+    display:block;
+    margin-top:14px;
+    font-size:.85rem;
+    opacity:.7;
+    cursor:pointer;
+    text-decoration:underline;
+    background:none;
+    border:none;
+    color:#fff;
+  }
+
+  .footer-note{
+    text-align:center;
+    font-size:.75rem;
+    opacity:.5;
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   MATH QUIZ CHAMPIONS
+   Self-contained single-file game.
+   Question bank of 1000+ questions is procedurally generated
+   at load time across 10 topics x 3 difficulty levels, then
+   cached in memory for the session.
+   ============================================================ */
+
+const TOPICS = {
+  arithmetic: "Arithmetic",
+  fractions: "Fractions & Decimals",
+  percentages: "Percentages",
+  algebra: "Basic Algebra",
+  exponents: "Exponents & Roots",
+  ratios: "Ratios & Proportions",
+  geometry: "Geometry",
+  patterns: "Number Patterns",
+  orderops: "Order of Operations",
+  factors: "Factors, Multiples, LCM/HCF"
+};
+
+const DIFFICULTIES = { low: "Low", medium: "Medium", high: "High" };
+
+function rand(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function choice(arr){ return arr[rand(0, arr.length-1)]; }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = rand(0,i);
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); return b===0?a:gcd(b,a%b); }
+function lcm(a,b){ return Math.abs(a*b)/gcd(a,b); }
+
+function makeOptions(correct, generatorFn){
+  const opts = new Set([correct]);
+  let attempts = 0;
+  while(opts.size < 4 && attempts < 60){
+    attempts++;
+    const wrong = generatorFn();
+    if(wrong !== correct && !opts.has(wrong)) opts.add(wrong);
+  }
+  // Fallback padding: only used if the generator couldn't produce enough
+  // distinct distractors. Must stay type-consistent with `correct` —
+  // numbers get numeric offsets, strings (fractions/ratios) get the
+  // first embedded number nudged instead of string-concatenated.
+  let guard = 0;
+  while(opts.size < 4 && guard < 100){
+    guard++;
+    if(typeof correct === 'number'){
+      const candidate = correct + rand(-12,12) * (guard);
+      if(!opts.has(candidate)) opts.add(candidate);
+    } else {
+      const delta = rand(-6,6) * guard;
+      const candidate = correct.replace(/-?\d+/, (m) => (parseInt(m,10) + (delta === 0 ? 1 : delta)).toString());
+      if(candidate !== correct && !opts.has(candidate)) opts.add(candidate);
+    }
+  }
+  return shuffle(Array.from(opts));
+}
+
+function fmtNum(n){
+  if(Number.isInteger(n)) return n.toString();
+  return (Math.round(n*100)/100).toString();
+}
+
+/* ---------- Question generators per topic, each difficulty-aware ---------- */
+
+function genArithmetic(diff){
+  let ops, a, b, answer, text;
+  if(diff === 'low'){
+    ops = ['+','-','×'];
+    const op = choice(ops);
+    if(op==='+'){ a=rand(1,20); b=rand(1,20); answer=a+b; text=`${a} + ${b} = ?`; }
+    else if(op==='-'){ a=rand(5,20); b=rand(1,a); answer=a-b; text=`${a} - ${b} = ?`; }
+    else { a=rand(2,10); b=rand(2,10); answer=a*b; text=`${a} × ${b} = ?`; }
+  } else if(diff === 'high'){
+    ops = ['+','-','×','÷'];
+    const op = choice(ops);
+    if(op==='+'){ a=rand(500,9999); b=rand(500,9999); answer=a+b; text=`${a} + ${b} = ?`; }
+    else if(op==='-'){ a=rand(1000,9999); b=rand(100,a); answer=a-b; text=`${a} - ${b} = ?`; }
+    else if(op==='×'){ a=rand(12,60); b=rand(12,60); answer=a*b; text=`${a} × ${b} = ?`; }
+    else { b=rand(10,40); answer=rand(10,60); a=b*answer; text=`${a} ÷ ${b} = ?`; }
+  } else {
+    ops = ['+','-','×','÷'];
+    const op = choice(ops);
+    if(op==='+'){ a=rand(15,499); b=rand(15,499); answer=a+b; text=`${a} + ${b} = ?`; }
+    else if(op==='-'){ a=rand(50,999); b=rand(10,a); answer=a-b; text=`${a} - ${b} = ?`; }
+    else if(op==='×'){ a=rand(3,25); b=rand(3,25); answer=a*b; text=`${a} × ${b} = ?`; }
+    else { b=rand(2,20); answer=rand(2,30); a=b*answer; text=`${a} ÷ ${b} = ?`; }
+  }
+  const options = makeOptions(answer, () => answer + choice([-1,1,2,-2,5,-5,10,-10])*rand(1,4));
+  return { topic:'arithmetic', difficulty:diff, text, options, answer };
+}
+
+function genFractions(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const kind = choice(['add','dec']);
+    if(kind === 'add'){
+      const d = choice([2,3,4,5]);
+      const n1 = rand(1,d-1), n2 = rand(1,d-1);
+      const sumN = n1+n2;
+      answer = `${sumN}/${d}`;
+      text = `${n1}/${d} + ${n2}/${d} = ?`;
+      const options = makeOptions(answer, () => `${Math.max(1,sumN + choice([-1,1]))}/${d}`);
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    } else {
+      const a = (rand(10,50)/10).toFixed(1);
+      const b = (rand(10,40)/10).toFixed(1);
+      const sum = parseFloat(a)+parseFloat(b);
+      answer = fmtNum(sum);
+      text = `${a} + ${b} = ?`;
+      const options = makeOptions(answer, () => fmtNum(sum + choice([-0.1,0.1,-1,1])));
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    }
+  } else if(diff === 'high'){
+    const kind = choice(['unlike','mul','dec2']);
+    if(kind === 'unlike'){
+      const pairs = [[2,3],[3,4],[4,5],[2,5],[3,5],[4,6],[5,6],[3,7]];
+      const [d1,d2] = choice(pairs);
+      const n1 = rand(1,d1-1), n2 = rand(1,d2-1);
+      const common = d1*d2;
+      const num = n1*d2 + n2*d1;
+      answer = `${num}/${common}`;
+      text = `${n1}/${d1} + ${n2}/${d2} = ? (as a fraction over ${common})`;
+      const options = makeOptions(answer, () => `${Math.max(1,num + choice([-d1,d1,-1,1,-d2,d2]))}/${common}`);
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    } else if(kind === 'mul'){
+      const n1=rand(1,6), d1=rand(n1+2,10);
+      const n2=rand(1,6), d2=rand(n2+2,10);
+      const numTop = n1*n2, denTop = d1*d2;
+      answer = `${numTop}/${denTop}`;
+      text = `${n1}/${d1} × ${n2}/${d2} = ?`;
+      const options = makeOptions(answer, () => `${Math.max(1,numTop + choice([-1,1,2]))}/${denTop}`);
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    } else {
+      const a = (rand(100,999)/100).toFixed(2);
+      const b = rand(2,12);
+      const product = Math.round(parseFloat(a)*b*100)/100;
+      answer = fmtNum(product);
+      text = `${a} × ${b} = ?`;
+      const options = makeOptions(answer, () => fmtNum(product + choice([-0.1,0.1,-1,1,-0.5,0.5])));
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    }
+  } else {
+    const kind = choice(['add','mul','dec']);
+    if(kind === 'add'){
+      const d = choice([2,3,4,5,6,8,10]);
+      const n1 = rand(1,d-1), n2 = rand(1,d-1);
+      const sumN = n1+n2;
+      answer = `${sumN}/${d}`;
+      text = `${n1}/${d} + ${n2}/${d} = ?`;
+      const options = makeOptions(answer, () => `${sumN + choice([-1,1,2])}/${d}`);
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    } else if(kind === 'mul'){
+      const n1=rand(1,9), d1=rand(n1+1,12);
+      const whole = rand(2,12);
+      const num = n1*whole;
+      answer = `${num}/${d1}`;
+      text = `${n1}/${d1} × ${whole} = ?`;
+      const options = makeOptions(answer, () => `${num + choice([-d1,d1,-1,1])}/${d1}`);
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    } else {
+      const a = (rand(10,99)/10).toFixed(1);
+      const b = (rand(10,99)/10).toFixed(1);
+      const sum = (parseFloat(a)+parseFloat(b));
+      answer = fmtNum(sum);
+      text = `${a} + ${b} = ?`;
+      const options = makeOptions(answer, () => fmtNum(sum + choice([-0.1,0.1,-1,1,0.5,-0.5])));
+      return { topic:'fractions', difficulty:diff, text, options, answer };
+    }
+  }
+}
+
+function genPercentages(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const pct = choice([10,15,20,25,50,75]);
+    const base = choice([20,24,40,44,60,80,84,100,120,140,160,180,200]);
+    answer = Math.round(base*pct/100);
+    text = `What is ${pct}% of ${base}?`;
+    const options = makeOptions(answer, () => answer + choice([-2,2,-5,5,-10,10])*rand(1,3));
+    return { topic:'percentages', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const kind = choice(['increase','decrease','findPercent']);
+    if(kind === 'increase'){
+      const base = rand(50,500);
+      const pct = choice([5,10,15,20,25,30,40,50]);
+      answer = Math.round(base*(1+pct/100));
+      text = `Increase ${base} by ${pct}%. What is the result?`;
+    } else if(kind === 'decrease'){
+      const base = rand(50,500);
+      const pct = choice([5,10,15,20,25,30,40,50]);
+      answer = Math.round(base*(1-pct/100));
+      text = `Decrease ${base} by ${pct}%. What is the result?`;
+    } else {
+      const pct = choice([5,10,15,20,25,40,50,75]);
+      const y = choice([20,40,60,80,100,120,160,200,240]);
+      answer = Math.round(y*pct/100);
+      text = `${answer} is what percent of ${y}?`;
+      const opts = makeOptions(pct, () => Math.max(1,pct + choice([-5,5,-10,10])));
+      return { topic:'percentages', difficulty:diff, text, options:opts, answer:pct };
+    }
+    const options = makeOptions(answer, () => answer + choice([-5,5,-10,10,-20,20])*rand(1,2));
+    return { topic:'percentages', difficulty:diff, text, options, answer };
+  } else {
+    const pct = choice([5,10,15,20,25,30,40,50,60,75]);
+    const base = rand(20,400);
+    answer = Math.round(base*pct/100);
+    text = `What is ${pct}% of ${base}?`;
+    const options = makeOptions(answer, () => answer + choice([-2,2,-5,5,-10,10])*rand(1,3));
+    return { topic:'percentages', difficulty:diff, text, options, answer };
+  }
+}
+
+function genAlgebra(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const kind = choice(['add','mul']);
+    if(kind === 'add'){
+      const x = rand(1,30), b = rand(1,30), c = x+b;
+      text = `Solve for x: x + ${b} = ${c}`;
+      answer = x;
+    } else {
+      const a = rand(2,10), x = rand(1,15), c = a*x;
+      text = `Solve for x: ${a}x = ${c}`;
+      answer = x;
+    }
+    const options = makeOptions(answer, () => answer + choice([-1,1,2,-2]));
+    return { topic:'algebra', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const kind = choice(['twoSided','negative']);
+    if(kind === 'twoSided'){
+      const a = rand(4,12), c = rand(1,a-1), x = rand(1,20), b = rand(1,30);
+      const d = (a-c)*x + b;
+      text = `Solve for x: ${a}x + ${b} = ${c}x + ${d}`;
+      answer = x;
+    } else {
+      const a = rand(2,12), x = rand(2,25), b = rand(1,60);
+      const c = a*x - b;
+      text = `Solve for x: ${a}x - ${b} = ${c}`;
+      answer = x;
+    }
+    const options = makeOptions(answer, () => answer + choice([-1,1,2,-2,3,-3]));
+    return { topic:'algebra', difficulty:diff, text, options, answer };
+  } else {
+    const a = rand(2,12), x = rand(1,20), b = rand(1,50), c = a*x + b;
+    text = `Solve for x: ${a}x + ${b} = ${c}`;
+    answer = x;
+    const options = makeOptions(answer, () => answer + choice([-1,1,2,-2,3,-3]));
+    return { topic:'algebra', difficulty:diff, text, options, answer };
+  }
+}
+
+function genExponents(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const kind = choice(['square','cube','sqrt']);
+    if(kind === 'square'){ const n=rand(2,16); answer=n*n; text=`${n}² = ?`; }
+    else if(kind === 'cube'){ const n=rand(2,6); answer=n*n*n; text=`${n}³ = ?`; }
+    else { const n=rand(2,16); answer=n; text=`√${n*n} = ?`; }
+    const options = makeOptions(answer, () => Math.max(1, answer + choice([-1,1,2,-2])));
+    return { topic:'exponents', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const kind = choice(['square','cube','cuberoot','power','sqrt']);
+    if(kind === 'square'){ const n=rand(15,35); answer=n*n; text=`${n}² = ?`; }
+    else if(kind === 'cube'){ const n=rand(6,15); answer=n*n*n; text=`${n}³ = ?`; }
+    else if(kind === 'cuberoot'){ const n=rand(4,15); answer=n; text=`∛${n*n*n} = ?`; }
+    else if(kind === 'power'){ const base=rand(2,6); const p=rand(3,5); answer=Math.pow(base,p); text=`${base}^${p} = ?`; }
+    else { const n=rand(15,35); answer=n; text=`√${n*n} = ?`; }
+    const options = makeOptions(answer, () => Math.max(1, answer + choice([-1,1,2,-2,5,-5,10,-10])));
+    return { topic:'exponents', difficulty:diff, text, options, answer };
+  } else {
+    const kind = choice(['square','cube','sqrt','power']);
+    if(kind === 'square'){ const n=rand(2,20); answer=n*n; text=`${n}² = ?`; }
+    else if(kind === 'cube'){ const n=rand(2,10); answer=n*n*n; text=`${n}³ = ?`; }
+    else if(kind === 'sqrt'){ const n=rand(2,20); answer=n; text=`√${n*n} = ?`; }
+    else { const base=rand(2,5); const p=rand(2,4); answer=Math.pow(base,p); text=`${base}^${p} = ?`; }
+    const options = makeOptions(answer, () => Math.max(1, answer + choice([-1,1,2,-2,4,-4,9,-9])));
+    return { topic:'exponents', difficulty:diff, text, options, answer };
+  }
+}
+
+function genRatios(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const g = choice([2,3]);
+    const a = g*rand(2,8), b = g*rand(2,8);
+    const d = gcd(a,b);
+    answer = `${a/d}:${b/d}`;
+    text = `Simplify the ratio ${a}:${b}`;
+    const options = makeOptions(answer, () => `${Math.max(1,a/d + choice([-2,-1,1,2]))}:${Math.max(1,b/d + choice([-1,0,0,1]))}`);
+    return { topic:'ratios', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const kind = choice(['threePart','bigProportion']);
+    if(kind === 'threePart'){
+      const p1=rand(1,6), p2=rand(1,6), p3=rand(1,6);
+      const totalParts = p1+p2+p3;
+      const unit = rand(2,20);
+      const total = totalParts*unit;
+      answer = p1*unit;
+      text = `A total of ${total} is split in the ratio ${p1}:${p2}:${p3}. What is the largest share?`;
+      const maxPart = Math.max(p1,p2,p3);
+      answer = maxPart*unit;
+      const options = makeOptions(answer, () => answer + choice([-unit,unit,-1,1,2,-2]));
+      return { topic:'ratios', difficulty:diff, text, options, answer };
+    } else {
+      const a=rand(3,20), b=rand(3,20), scale=rand(4,15);
+      const c=a*scale;
+      answer = b*scale;
+      text = `If ${a}:${b} = ${c}:x, what is x?`;
+      const options = makeOptions(answer, () => answer + choice([-scale,scale,-1,1,2,-2]));
+      return { topic:'ratios', difficulty:diff, text, options, answer };
+    }
+  } else {
+    const kind = choice(['simplify','proportion']);
+    if(kind === 'simplify'){
+      const g = choice([2,3,4,5,6]);
+      const a = g*rand(2,9), b = g*rand(2,9);
+      const d = gcd(a,b);
+      answer = `${a/d}:${b/d}`;
+      text = `Simplify the ratio ${a}:${b}`;
+      const options = makeOptions(answer, () => `${a/d + choice([-1,1])}:${b/d}`);
+      return { topic:'ratios', difficulty:diff, text, options, answer };
+    } else {
+      const a = rand(2,12), b = rand(2,12), scale = rand(2,8);
+      const c = a*scale;
+      answer = b*scale;
+      text = `If ${a}:${b} = ${c}:x, what is x?`;
+      const options = makeOptions(answer, () => answer + choice([-scale,scale,-1,1,2,-2]));
+      return { topic:'ratios', difficulty:diff, text, options, answer };
+    }
+  }
+}
+
+function genGeometry(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const kind = choice(['rectPerim','squarePerim']);
+    if(kind === 'rectPerim'){
+      const l=rand(3,15), w=rand(2,14);
+      answer = 2*(l+w);
+      text = `Find the perimeter of a rectangle with length ${l} and width ${w}.`;
+    } else {
+      const s=rand(2,20);
+      answer = 4*s;
+      text = `Find the perimeter of a square with side ${s}.`;
+    }
+    const options = makeOptions(answer, () => answer + choice([-2,2,-4,4,-1,1])*rand(1,3));
+    return { topic:'geometry', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const kind = choice(['circleArea','cuboidVolume']);
+    if(kind === 'circleArea'){
+      const r=rand(2,20);
+      answer = Math.round(3.14*r*r);
+      text = `Find the area of a circle with radius ${r} (use π ≈ 3.14). Round to the nearest whole number.`;
+      const options = makeOptions(answer, () => answer + choice([-5,5,-10,10,-20,20])*rand(1,2));
+      return { topic:'geometry', difficulty:diff, text, options, answer };
+    } else {
+      const l=rand(2,15), w=rand(2,15), h=rand(2,15);
+      answer = l*w*h;
+      text = `Find the volume of a cuboid with length ${l}, width ${w}, and height ${h}.`;
+      const options = makeOptions(answer, () => answer + choice([-l,l,-w,w,-1,1])*rand(1,3));
+      return { topic:'geometry', difficulty:diff, text, options, answer };
+    }
+  } else {
+    const kind = choice(['rectArea','triArea']);
+    if(kind === 'rectArea'){
+      const l=rand(3,25), w=rand(3,25);
+      answer = l*w;
+      text = `Find the area of a rectangle with length ${l} and width ${w}.`;
+    } else {
+      const base = rand(2,15)*2;
+      const height = rand(2,20);
+      answer = (base*height)/2;
+      text = `Find the area of a triangle with base ${base} and height ${height}.`;
+    }
+    const options = makeOptions(answer, () => answer + choice([-2,2,-5,5,-10,10])*rand(1,2));
+    return { topic:'geometry', difficulty:diff, text, options, answer };
+  }
+}
+
+function genPatterns(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const d = rand(1,5);
+    const a1 = rand(1,20);
+    const seq = [a1, a1+d, a1+2*d, a1+3*d];
+    answer = a1+4*d;
+    text = `What comes next? ${seq.join(', ')}, ?`;
+    const options = makeOptions(answer, () => answer + choice([-d,d,-1,1,2,-2]));
+    return { topic:'patterns', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const kind = choice(['geometric','fibonacci']);
+    if(kind === 'geometric'){
+      const a1 = rand(1,6), r = rand(2,4);
+      const seq = [a1, a1*r, a1*r*r, a1*r*r*r];
+      answer = a1*Math.pow(r,4);
+      text = `What comes next? ${seq.join(', ')}, ?`;
+      const options = makeOptions(answer, () => Math.max(1,answer + choice([-r,r,-answer/2,answer/2]) ));
+      return { topic:'patterns', difficulty:diff, text, options, answer };
+    } else {
+      const s1 = rand(1,10), s2 = rand(1,10);
+      const t3 = s1+s2, t4 = s2+t3, t5 = t3+t4;
+      const seq = [s1,s2,t3,t4];
+      answer = t5;
+      text = `What comes next? ${seq.join(', ')}, ? (each term = sum of previous two)`;
+      const options = makeOptions(answer, () => answer + choice([-1,1,2,-2,3,-3]));
+      return { topic:'patterns', difficulty:diff, text, options, answer };
+    }
+  } else {
+    const kind = choice(['arithAsc','arithDesc']);
+    if(kind === 'arithAsc'){
+      const d = rand(3,12);
+      const a1 = rand(1,40);
+      const seq = [a1, a1+d, a1+2*d, a1+3*d];
+      answer = a1+4*d;
+      text = `What comes next? ${seq.join(', ')}, ?`;
+    } else {
+      const d = rand(3,12);
+      const a1 = rand(60,150);
+      const seq = [a1, a1-d, a1-2*d, a1-3*d];
+      answer = a1-4*d;
+      text = `What comes next? ${seq.join(', ')}, ?`;
+    }
+    const options = makeOptions(answer, () => answer + choice([-1,1,2,-2,5,-5]));
+    return { topic:'patterns', difficulty:diff, text, options, answer };
+  }
+}
+
+function genOrderOps(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const a=rand(1,10), b=rand(1,10), c=rand(1,10);
+    const kind = choice(['addMul','subMul']);
+    if(kind === 'addMul'){ answer = a + b*c; text = `${a} + ${b} × ${c} = ?`; }
+    else { answer = a*b - c; text = `${a} × ${b} - ${c} = ?`; }
+    const options = makeOptions(answer, () => answer + choice([-1,1,2,-2,3,-3]));
+    return { topic:'orderops', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const a=rand(1,9), b=rand(1,9), c=rand(2,9), d=rand(1,9);
+    const kind = choice(['squareCombo','doubleParen']);
+    if(kind === 'squareCombo'){
+      answer = (a+b)*(a+b) - c*d;
+      text = `(${a} + ${b})² − ${c} × ${d} = ?`;
+    } else {
+      answer = (a+b)*c - (d+1)*2 ;
+      text = `(${a} + ${b}) × ${c} − (${d} + 1) × 2 = ?`;
+    }
+    const options = makeOptions(answer, () => answer + choice([-2,2,-5,5,-10,10]));
+    return { topic:'orderops', difficulty:diff, text, options, answer };
+  } else {
+    const a=rand(1,10), b=rand(1,10), c=rand(2,8), d=rand(1,20);
+    answer = (a+b)*c - d;
+    text = `(${a} + ${b}) × ${c} - ${d} = ?`;
+    const options = makeOptions(answer, () => answer + choice([-2,2,-5,5,-10,10]));
+    return { topic:'orderops', difficulty:diff, text, options, answer };
+  }
+}
+
+function genFactors(diff){
+  let text, answer;
+  if(diff === 'low'){
+    const n = rand(2,12);
+    const m = n*rand(2,10);
+    answer = m+n;
+    text = `What is the next multiple of ${n} after ${m}?`;
+    const options = makeOptions(answer, () => answer + choice([-n,n,-1,1]));
+    return { topic:'factors', difficulty:diff, text, options, answer };
+  } else if(diff === 'high'){
+    const a = rand(6,40), b = rand(6,40);
+    answer = lcm(a,b);
+    text = `Find the LCM of ${a} and ${b}.`;
+    const options = makeOptions(answer, () => Math.max(1,answer + choice([-a,a,-b,b,-2,2])));
+    return { topic:'factors', difficulty:diff, text, options, answer };
+  } else {
+    const a = rand(10,60), b = rand(10,60);
+    answer = gcd(a,b);
+    text = `Find the HCF (GCD) of ${a} and ${b}.`;
+    const options = makeOptions(answer, () => Math.max(1,answer + choice([-1,1,2,-2,3,-3])));
+    return { topic:'factors', difficulty:diff, text, options, answer };
+  }
+}
+
+const GENERATORS = {
+  arithmetic: genArithmetic,
+  fractions: genFractions,
+  percentages: genPercentages,
+  algebra: genAlgebra,
+  exponents: genExponents,
+  ratios: genRatios,
+  geometry: genGeometry,
+  patterns: genPatterns,
+  orderops: genOrderOps,
+  factors: genFactors
+};
+
+function buildQuestionBank(){
+  const bank = [];
+  const seen = new Set();
+  const perCombo = 40; // 10 topics x 3 difficulties x 40 => 1200 target
+  Object.keys(GENERATORS).forEach(topicKey => {
+    Object.keys(DIFFICULTIES).forEach(diffKey => {
+      let count = 0;
+      let guard = 0;
+      while(count < perCombo && guard < perCombo*30){
+        guard++;
+        const q = GENERATORS[topicKey](diffKey);
+        const key = topicKey + '|' + diffKey + '|' + q.text;
+        if(seen.has(key)) continue;
+        seen.add(key);
+        bank.push(q);
+        count++;
+      }
+    });
+  });
+  return bank;
+}
+
+const QUESTION_BANK = buildQuestionBank();
+
+/* ---------- Game State ---------- */
+
+const state = {
+  mode: null,
+  selectedTopics: Object.keys(TOPICS),
+  selectedDifficulty: 'medium',
+  players: [],
+  currentPlayerIdx: 0,
+  currentQuestionIdx: 0,
+  questions: [],
+  timer: null,
+  timeLeft: 10,
+  answered: false
+};
+
+const AVATARS = ['🦁','🐯','🐼','🦊','🐸','🐵','🐨','🐧','🦉','🐲'];
+
+function pickQuestions(topics, difficulty, n){
+  const pool = QUESTION_BANK.filter(q => topics.includes(q.topic) && q.difficulty === difficulty);
+  return shuffle(pool).slice(0, n);
+}
+
+/* ---------- Rendering ---------- */
+
+const app = document.getElementById('app');
+
+function render(html){
+  app.innerHTML = `<div class="screen">${html}</div>`;
+}
+
+function renderHome(){
+  render(`
+    <div class="logo">Math Quiz <span>Champions</span></div>
+    <div class="tagline">1000+ questions · 10 topics · 3 difficulty levels</div>
+    <div class="card">
+      <h2>Choose a mode</h2>
+      <button class="btn btn-primary" onclick="goToTopicSelect('solo')">🎯 Solo Play</button>
+      <button class="btn btn-secondary" onclick="goToTopicSelect('multi')">👥 Multiplayer</button>
+    </div>
+    <div class="footer-note">Made for friendly competition. Winner gets a chocolate 🍫</div>
+  `);
+}
+
+function goToTopicSelect(mode){
+  state.mode = mode;
+  state.selectedTopics = Object.keys(TOPICS);
+  state.selectedDifficulty = 'medium';
+  renderTopicSelect();
+}
+
+function renderTopicSelect(){
+  const chips = Object.entries(TOPICS).map(([key,label]) => {
+    const active = state.selectedTopics.includes(key);
+    return `<div class="topic-chip ${active?'active':''}" onclick="toggleTopic('${key}')">${label}</div>`;
+  }).join('');
+
+  const diffChips = Object.entries(DIFFICULTIES).map(([key,label]) => {
+    const active = state.selectedDifficulty === key;
+    return `<div class="diff-chip ${key} ${active?'active':''}" onclick="setDifficulty('${key}')">${label}</div>`;
+  }).join('');
+
+  render(`
+    <div class="card">
+      <h2>Pick topics</h2>
+      <div class="topic-grid">${chips}</div>
+      <h3>Difficulty</h3>
+      <div class="diff-row">${diffChips}</div>
+      <button class="btn btn-primary" onclick="afterTopicSelect()">Continue</button>
+      <button class="btn btn-outline" onclick="renderHome()">Back</button>
+    </div>
+  `);
+}
+
+function toggleTopic(key){
+  if(state.selectedTopics.includes(key)){
+    if(state.selectedTopics.length === 1) return;
+    state.selectedTopics = state.selectedTopics.filter(t => t!==key);
+  } else {
+    state.selectedTopics.push(key);
+  }
+  renderTopicSelect();
+}
+
+function setDifficulty(key){
+  state.selectedDifficulty = key;
+  renderTopicSelect();
+}
+
+function afterTopicSelect(){
+  if(state.mode === 'solo'){
+    state.players = [{name:'You', score:0, avatar:'⭐'}];
+    startGame();
+  } else {
+    renderPlayerSetup();
+  }
+}
+
+let tempPlayerCount = 2;
+function renderPlayerSetup(){
+  render(`
+    <div class="card">
+      <h2>Number of players</h2>
+      <div class="player-count-controls">
+        <button class="count-btn" onclick="changeCount(-1)">−</button>
+        <div class="count-display" id="countDisplay">${tempPlayerCount}</div>
+        <button class="count-btn" onclick="changeCount(1)">+</button>
+      </div>
+      <div id="nameInputs">${renderNameInputs()}</div>
+      <button class="btn btn-primary" onclick="confirmPlayers()">Start Game</button>
+      <button class="btn btn-outline" onclick="renderTopicSelect()">Back</button>
+    </div>
+  `);
+}
+
+function renderNameInputs(){
+  let html = '';
+  for(let i=0;i<tempPlayerCount;i++){
+    html += `<div class="player-row">
+      <span style="font-size:1.4rem;">${AVATARS[i % AVATARS.length]}</span>
+      <input type="text" id="pname${i}" placeholder="Player ${i+1} name" maxlength="14">
+    </div>`;
+  }
+  return html;
+}
+
+function changeCount(delta){
+  const next = tempPlayerCount + delta;
+  if(next < 2 || next > 8) return;
+  const existing = [];
+  for(let i=0;i<tempPlayerCount;i++){
+    const el = document.getElementById('pname'+i);
+    existing.push(el ? el.value : '');
+  }
+  tempPlayerCount = next;
+  renderPlayerSetup();
+  setTimeout(() => {
+    for(let i=0;i<tempPlayerCount;i++){
+      const el = document.getElementById('pname'+i);
+      if(el && existing[i]) el.value = existing[i];
+    }
+  }, 0);
+}
+
+function confirmPlayers(){
+  const players = [];
+  for(let i=0;i<tempPlayerCount;i++){
+    const el = document.getElementById('pname'+i);
+    const name = (el && el.value.trim()) ? el.value.trim() : `Player ${i+1}`;
+    players.push({ name, score:0, avatar: AVATARS[i % AVATARS.length] });
+  }
+  state.players = players;
+  startGame();
+}
+
+/* ---------- Core Game Loop ----------
+   Multiplayer flow: the ENTIRE 10-question game passes from
+   player to player. Player 1 answers all 10 questions (same
+   set for everyone, for a fair comparison), then the device is
+   passed to Player 2 who answers the same 10 questions from the
+   start, and so on. After the last player finishes, final
+   scores are compared and the highest scorer wins the chocolate.
+------------------------------------------------------------- */
+
+function startGame(){
+  state.questions = pickQuestions(state.selectedTopics, state.selectedDifficulty, 10);
+  state.currentQuestionIdx = 0;
+  state.currentPlayerIdx = 0;
+  state.players.forEach(p => p.score = 0);
+
+  if(state.mode === 'multi'){
+    renderPassScreen();
+  } else {
+    renderQuestion();
+  }
+}
+
+function renderPassScreen(){
+  const player = state.players[state.currentPlayerIdx];
+  render(`
+    <div class="card pass-screen">
+      <h2>Get Ready</h2>
+      <div class="avatar">${player.avatar}</div>
+      <h2>Pass to ${escapeHtml(player.name)}</h2>
+      <p style="opacity:.8;">You'll answer all 10 questions in this round.<br>Tap ready when you have the device.</p>
+      <button class="btn btn-primary" onclick="renderQuestion()">I'm ready ▶</button>
+    </div>
+  `);
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderQuestion(){
+  state.answered = false;
+  state.timeLeft = 10;
+  const q = state.questions[state.currentQuestionIdx];
+  const qNum = state.currentQuestionIdx + 1;
+  const player = state.players[state.currentPlayerIdx];
+
+  const optionsHtml = q.options.map((opt, i) =>
+    `<div class="option" id="opt${i}" onclick="selectAnswer(${i})">${escapeHtml(String(opt))}</div>`
+  ).join('');
+
+  const turnBanner = state.mode === 'multi'
+    ? `<div class="turn-banner">${player.avatar} ${escapeHtml(player.name)}'s turn<small>Score so far: ${player.score} pts</small></div>`
+    : '';
+
+  render(`
+    <div class="card">
+      <div class="hud">
+        <span>Question ${qNum}/10</span>
+        <span>${TOPICS[q.topic]} · ${DIFFICULTIES[q.difficulty]}</span>
+      </div>
+      ${turnBanner}
+      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="question-box">${escapeHtml(q.text)}</div>
+      <div class="options">${optionsHtml}</div>
+    </div>
+  `);
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(state.timer);
+  state.timeLeft = 10;
+  updateTimerBar();
+  state.timer = setInterval(() => {
+    state.timeLeft -= 1;
+    updateTimerBar();
+    if(state.timeLeft <= 0){
+      clearInterval(state.timer);
+      if(!state.answered) revealAnswer(-1);
+    }
+  }, 1000);
+}
+
+function updateTimerBar(){
+  const bar = document.getElementById('timerBar');
+  if(!bar) return;
+  const pct = Math.max(0, (state.timeLeft/10)*100);
+  bar.style.width = pct + '%';
+  if(state.timeLeft <= 3) bar.classList.add('warn');
+  else bar.classList.remove('warn');
+}
+
+function selectAnswer(idx){
+  if(state.answered) return;
+  revealAnswer(idx);
+}
+
+function revealAnswer(selectedIdx){
+  state.answered = true;
+  clearInterval(state.timer);
+  const q = state.questions[state.currentQuestionIdx];
+  const correctIdx = q.options.findIndex(o => o === q.answer);
+
+  q.options.forEach((opt,i) => {
+    const el = document.getElementById('opt'+i);
+    if(!el) return;
+    el.classList.add('disabled');
+    if(i === correctIdx) el.classList.add('correct');
+    else if(i === selectedIdx) el.classList.add('wrong');
+  });
+
+  if(selectedIdx === correctIdx){
+    state.players[state.currentPlayerIdx].score += 10;
+  }
+
+  setTimeout(() => advance(), 1100);
+}
+
+function advance(){
+  state.currentQuestionIdx += 1;
+
+  if(state.currentQuestionIdx < state.questions.length){
+    renderQuestion();
+    return;
+  }
+
+  // This player has finished all 10 questions.
+  if(state.mode === 'solo'){
+    renderResults();
+    return;
+  }
+
+  if(state.currentPlayerIdx < state.players.length - 1){
+    renderTurnCompleteScreen();
+  } else {
+    renderResults();
+  }
+}
+
+function renderTurnCompleteScreen(){
+  const finished = state.players[state.currentPlayerIdx];
+  state.currentPlayerIdx += 1;
+  state.currentQuestionIdx = 0;
+  const next = state.players[state.currentPlayerIdx];
+
+  render(`
+    <div class="card pass-screen">
+      <h2>Nice work, ${escapeHtml(finished.name)}!</h2>
+      <div class="avatar">${finished.avatar}</div>
+      <p style="font-size:1.3rem;font-weight:800;">${finished.score} / 100</p>
+      <p style="opacity:.8;">Pass the device to ${escapeHtml(next.name)}. They'll answer the same 10 questions.</p>
+      <button class="btn btn-primary" onclick="renderPassScreen()">Continue ▶</button>
+    </div>
+  `);
+}
+
+/* ---------- Results ---------- */
+
+function renderResults(){
+  const sorted = state.players.slice().sort((a,b) => b.score - a.score);
+  const topScore = sorted[0].score;
+  const winners = sorted.filter(p => p.score === topScore);
+  const isTie = winners.length > 1;
+
+  spawnConfetti();
+
+  const scoreLines = sorted.map(p => {
+    const isWinner = p.score === topScore;
+    return `<div class="score-line ${isWinner?'winner':''}">
+      <span>${p.avatar} ${escapeHtml(p.name)}</span>
+      <span>${p.score} pts</span>
+    </div>`;
+  }).join('');
+
+  let headline;
+  if(state.mode === 'solo'){
+    headline = `You scored ${sorted[0].score} / 100!`;
+  } else if(isTie){
+    headline = `It's a tie between ${winners.map(w=>w.name).join(' & ')}! 🍫🍫`;
+  } else {
+    headline = `${winners[0].avatar} ${escapeHtml(winners[0].name)} wins!`;
+  }
+
+  render(`
+    <div class="card" style="text-align:center;">
+      <h2>Game Over</h2>
+      <div class="choc-wrap"><div class="choc">🍫</div></div>
+      <h2>${headline}</h2>
+      <div class="scoreboard">${scoreLines}</div>
+      <button class="btn btn-primary" onclick="startGame()">Play Again (Same Players)</button>
+      <button class="btn btn-secondary" onclick="renderHome()">Main Menu</button>
+    </div>
+  `);
+}
+
+function spawnConfetti(){
+  const emojis = ['🍫','🎉','⭐','🍬','🏆'];
+  for(let i=0;i<24;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.textContent = choice(emojis);
+    el.style.left = rand(0,100) + 'vw';
+    el.style.animationDuration = (rand(25,45)/10) + 's';
+    el.style.fontSize = rand(14,28) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+}
+
+/* ---------- Boot ---------- */
+renderHome();
+</script>
+</body>
+</html>
